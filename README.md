@@ -153,3 +153,37 @@ isn't touched — the `sudo ln` lines are printed for you to run.
 See [installation, launch and customization](dotfiles/quickshell/README.md).
 The optional installer links the named `desktop` configuration; it does not
 enable autostart or change Plasma settings.
+
+## Nix in Neovim
+
+`nixd` handles completion, hover and navigation; it runs `nixfmt` for `<F3>`
+or `;gfm` formatting. Install both through Nix rather than Mason, whose release
+assets may not cover ARM64 Linux:
+
+```sh
+# For the official single-user installer, load Nix in this terminal first:
+. ~/.nix-profile/etc/profile.d/nix.sh
+nix --extra-experimental-features 'nix-command flakes' profile add github:NixOS/nixpkgs/nixos-26.05#nixd github:NixOS/nixpkgs/nixos-26.05#nixfmt
+```
+
+The editor checks `~/.nix-profile/bin` first, then PATH. Nix itself must be
+installed; see https://nixos.org/download/. No NixOS installation is required.
+Restart Neovim after installing the tools.
+
+`lua/lima_the_lime/nix_lsp.lua` loads option documentation from
+`nixosConfigurations.hostinger.options`, including our `hosting.apps` settings.
+It finds `~/Documents/repos/HostingerUtils/main` on the workstation or
+`~/repos/HostingerUtils` on the VPS. Set `HOSTINGER_FLAKE` to an absolute checkout
+path to use another worktree. It uses that flake's pinned nixpkgs for package
+completion. The first evaluation needs network access to fetch those inputs.
+
+## Hostinger SSH
+
+`sshhostinger` discovers `hostinger-server` through `tailscale status --json`
+and connects as `admin` with the 1Password-backed SSH key. Connect Tailscale
+and unlock 1Password first. There is no public-IP fallback; public SSH is blocked.
+If the peer cannot be found, the helper stops with an explanatory message.
+`HOSTINGER_TAILSCALE_HOST` can override the private destination after a rename.
+The old public address in `HostKeyAlias` identifies the existing known host key
+only; it is never used as a connection destination. Recovery requires the
+Hostinger console/rescue workflow if Tailscale is unavailable.

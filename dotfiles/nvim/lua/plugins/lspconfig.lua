@@ -101,6 +101,7 @@ return {
         -- LSP server configurations (Neovim 0.12+ native API)
         -- =====================================================================
         kotlin_lsp.setup()
+        require("lima_the_lime.nix_lsp").setup()
 
         vim.lsp.config("yamlls", {
             on_attach = function(client, bufnr)
@@ -185,7 +186,7 @@ return {
         })
 
         require("mason-lspconfig").setup({
-            automatic_enable = true,
+            automatic_enable = { exclude = { "nixd", "nil_ls" } },
         })
 
         local default_pyright_mode = "openFilesOnly"
